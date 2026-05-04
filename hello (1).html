@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ZER0 Tasks</title>
+<style>
+body{font-family:sans-serif;background:#0b0c1a;color:#fff;text-align:center}
+button{padding:8px 12px;margin:5px;cursor:pointer}
+.box{margin:20px auto;max-width:400px}
+.task{display:flex;justify-content:space-between;background:#111;padding:8px;margin:5px;border-radius:6px}
+.done{text-decoration:line-through;color:#777}
+</style>
+</head>
+
+<body>
+
+<h1>ZER0 Tasks</h1>
+
+<div id="role">
+  <button onclick="enter('teacher')">👨‍🏫 Teacher</button>
+  <button onclick="enter('student')">🎯 Student</button>
+</div>
+
+<div id="app" style="display:none" class="box">
+  <h3 id="title"></h3>
+
+  <div id="teacherUI">
+    <input id="taskInput" placeholder="New task">
+    <button onclick="add()">Add</button>
+  </div>
+
+  <div id="list"></div>
+  <button onclick="switchRole()">Switch Role</button>
+</div>
+
+<script>
+let role=null;
+let tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+
+function enter(r){
+  role=r;
+  document.getElementById("role").style.display="none";
+  document.getElementById("app").style.display="block";
+  document.getElementById("title").innerText=r.toUpperCase();
+  document.getElementById("teacherUI").style.display=r==="teacher"?"block":"none";
+  render();
+}
+
+function switchRole(){
+  location.reload();
+}
+
+function save(){
+  localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+function add(){
+  let t=document.getElementById("taskInput").value;
+  if(!t)return;
+  tasks.push({text:t,done:false});
+  save(); render();
+}
+
+function toggle(i){
+  if(role!=="teacher")return;
+  tasks[i].done=!tasks[i].done;
+  save(); render();
+}
+
+function del(i){
+  if(role!=="teacher")return;
+  tasks.splice(i,1);
+  save(); render();
+}
+
+function render(){
+  let list=document.getElementById("list");
+  list.innerHTML="";
+  tasks.forEach((t,i)=>{
+    list.innerHTML+=`
+      <div class="task">
+        <span onclick="toggle(${i})" class="${t.done?'done':''}">
+          ${t.text}
+        </span>
+        ${role==="teacher"?`<button onclick="del(${i})">✕</button>`:""}
+      </div>`;
+  });
+}
+</script>
+
+</body>
+</html>
